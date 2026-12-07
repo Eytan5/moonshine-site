@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoonShine Client</title>
+<meta name="description" content="MoonShine Client — стильный клиент для Minecraft на NeoForge 1.21.4.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#07040f;--acc:#b07bff;--acc2:#e0b3ff;--txt:#efe8ff;--mut:#a99cc9;--card:rgba(28,16,52,.55)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% 0%,#1a0b33 0%,var(--bg) 60%);color:var(--txt);font-family:Manrope,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.logo,.num{font-family:Unbounded,Manrope,sans-serif}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(7,4,15,.8) 100%)}
+header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:18px 40px;transition:.4s;backdrop-filter:blur(0)}
+header.sc{background:rgba(7,4,15,.6);backdrop-filter:blur(14px);border-bottom:1px solid rgba(176,123,255,.18)}
+.logo{font-weight:900;font-size:20px;letter-spacing:1px;display:flex;gap:10px;align-items:center}
+.logo i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#c79bff 40%,#6d3bd1);box-shadow:0 0 18px var(--acc);display:block}
+nav a{color:var(--mut);text-decoration:none;margin-left:28px;font-weight:600;transition:.3s}
+nav a:hover{color:var(--acc2);text-shadow:0 0 12px var(--acc)}
+main{position:relative;z-index:2}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 20px 60px}
+.badge{display:inline-flex;gap:8px;align-items:center;padding:8px 16px;border-radius:999px;border:1px solid rgba(176,123,255,.4);background:rgba(176,123,255,.08);backdrop-filter:blur(8px);font-size:14px;color:var(--acc2);margin-bottom:28px;animation:float 4s ease-in-out infinite}
+.badge b{width:8px;height:8px;border-radius:50%;background:#7dffb3;box-shadow:0 0 10px #7dffb3}
+@keyframes float{50%{transform:translateY(-8px)}}
+h1.title{font-size:clamp(56px,13vw,180px);font-weight:900;line-height:1;letter-spacing:-2px;position:relative;background:linear-gradient(100deg,#fff 0%,#e3ccff 20%,#b07bff 40%,#fff 50%,#c89bff 60%,#8f5be6 80%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 4s linear infinite;filter:drop-shadow(0 0 40px rgba(176,123,255,.55))}
+@keyframes shimmer{to{background-position:-250% 0}}
+.sub{max-width:640px;margin:26px auto 0;font-size:clamp(16px,2vw,21px);color:var(--mut);line-height:1.6}
+.cta{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:44px}
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:18px 38px;border-radius:16px;font-weight:800;font-size:18px;text-decoration:none;color:#0b0516;background:linear-gradient(135deg,#e6ccff,#b07bff 50%,#7b4fe0);box-shadow:0 0 0 0 rgba(176,123,255,.6),0 10px 40px rgba(176,123,255,.45);animation:pulse 2.4s infinite;transition:transform .3s;overflow:hidden}
+.btn:hover{transform:translateY(-4px) scale(1.04)}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.55) 50%,transparent 80%);transform:translateX(-120%);animation:sweep 3s infinite}
+@keyframes sweep{60%,100%{transform:translateX(120%)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(176,123,255,.7),0 10px 40px rgba(176,123,255,.45)}70%{box-shadow:0 0 0 26px rgba(176,123,255,0),0 10px 40px rgba(176,123,255,.45)}100%{box-shadow:0 0 0 0 rgba(176,123,255,0),0 10px 40px rgba(176,123,255,.45)}}
+.btn.ghost{background:rgba(176,123,255,.08);color:var(--txt);border:1px solid rgba(176,123,255,.45);animation:none;box-shadow:none;backdrop-filter:blur(8px)}
+.scrollhint{position:absolute;bottom:28px;width:26px;height:42px;border:2px solid rgba(176,123,255,.5);border-radius:14px}
+.scrollhint::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:4px;background:var(--acc2);animation:wheel 1.6s infinite}
+@keyframes wheel{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(16px)}}
+section{padding:110px 24px;max-width:1200px;margin:0 auto}
+.kicker{color:var(--acc);font-weight:800;letter-spacing:4px;text-transform:uppercase;font-size:13px;text-align:center}
+h2{font-size:clamp(30px,5vw,54px);text-align:center;margin:14px 0 60px;background:linear-gradient(90deg,#fff,#c79bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;perspective:1200px}
+.card{position:relative;padding:30px 26px;border-radius:22px;background:var(--card);border:1px solid rgba(176,123,255,.18);backdrop-filter:blur(12px);transform-style:preserve-3d;transition:transform .15s ease-out,border-color .3s,box-shadow .3s;overflow:hidden}
+.card::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;left:var(--mx,50%);top:var(--my,50%);transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(176,123,255,.35),transparent 65%);opacity:0;transition:opacity .4s;pointer-events:none}
+.card:hover{border-color:rgba(176,123,255,.6);box-shadow:0 20px 60px rgba(120,60,220,.35)}
+.card:hover::before{opacity:1}
+.ico{font-size:34px;width:64px;height:64px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg,rgba(176,123,255,.3),rgba(80,40,160,.2));border:1px solid rgba(176,123,255,.3);margin-bottom:20px;transform:translateZ(40px);box-shadow:inset 0 0 20px rgba(176,123,255,.2)}
+.card h3{font-size:20px;margin-bottom:10px;transform:translateZ(30px)}
+.card p{color:var(--mut);line-height:1.6;transform:translateZ(20px)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;padding-top:20px}
+.stat{text-align:center;padding:36px 20px;border-radius:22px;background:linear-gradient(180deg,rgba(176,123,255,.12),rgba(176,123,255,.02));border:1px solid rgba(176,123,255,.2)}
+.num{font-size:clamp(40px,6vw,64px);font-weight:900;background:linear-gradient(180deg,#fff,#b07bff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px rgba(176,123,255,.3)}
+.stat span.l{color:var(--mut);font-weight:600}
+.dl{text-align:center;position:relative}
+.dlbox{padding:80px 24px;border-radius:32px;background:radial-gradient(ellipse at 50% 0%,rgba(176,123,255,.3),rgba(20,10,40,.6) 70%);border:1px solid rgba(176,123,255,.35);overflow:hidden;position:relative}
+.dlbox::before{content:"";position:absolute;inset:-2px;background:conic-gradient(from var(--a,0deg),transparent 0 70%,rgba(224,179,255,.8) 85%,transparent 100%);animation:rot 5s linear infinite;opacity:.5;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:2px;border-radius:32px}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes rot{to{--a:360deg}}
+.tags{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:22px 0 36px}
+.tags span{padding:8px 16px;border-radius:999px;border:1px solid rgba(176,123,255,.3);color:var(--acc2);font-size:14px;background:rgba(176,123,255,.06)}
+footer{position:relative;z-index:2;text-align:center;padding:40px 20px;color:var(--mut);border-top:1px solid rgba(176,123,255,.15);font-size:14px}
+.reveal{opacity:0;transform:translateY(50px) scale(.96);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.reveal.in{opacity:1;transform:none}
+.letter{display:inline-block;opacity:0;transform:translateY(60px) rotateX(-80deg);animation:ltr 1s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*.07s + .2s)}
+@keyframes ltr{to{opacity:1;transform:none}}
+@media (max-width:700px){header{padding:14px 18px}nav a{margin-left:14px;font-size:14px}.hero{padding-top:100px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="vignette"></div>
+<header id="hd">
+  <div class="logo"><i></i>MoonShine</div>
+  <nav><a href="#features">Функции</a><a href="#download">Скачать</a></nav>
+</header>
+<main>
+  <div class="hero">
+    <div class="badge"><b></b>NeoForge 1.21.4</div>
+    <h1 class="title" id="ttl">MoonShine</h1>
+    <p class="sub">Ночной клиент для Minecraft: точный ESP, анализ боя, поиск сундуков и спавнеров, таймер ТНТ и гибкий HUD. Красиво, плавно, под твой стиль.</p>
+    <div class="cta">
+      <a class="btn" href="#download">⬇ Скачать MoonShine</a>
+      <a class="btn ghost" href="#features">Смотреть функции</a>
+    </div>
+    <div class="scrollhint"></div>
+  </div>
+
+  <section id="features">
+    <div class="kicker reveal">Возможности</div>
+    <h2 class="reveal">Всё, что нужно в одном клиенте</h2>
+    <div class="grid">
+      <div class="card reveal" style="--d:.0s"><div class="ico">🎯</div><h3>Target ESP</h3><p>Захват цели по удару, живая дистанция и эффектные стили подсветки. Автосброс через 30 секунд без удара.</p></div>
+      <div class="card reveal" style="--d:.08s"><div class="ico">⚔️</div><h3>Combat Analyzer</h3><p>Анализ боя в двух режимах: полный с деталями и компактный — только здоровье и дистанция до цели.</p></div>
+      <div class="card reveal" style="--d:.16s"><div class="ico">👁️</div><h3>Item / Mob / Block ESP</h3><p>Подсветка предметов, мобов и нужных блоков сквозь стены. Трассеры и настраиваемые цвета.</p></div>
+      <div class="card reveal" style="--d:.0s"><div class="ico">📦</div><h3>Chest &amp; Spawner Finder</h3><p>Находи сундуки и спавнеры задолго до того, как их увидишь, с подписями и дистанцией.</p></div>
+      <div class="card reveal" style="--d:.08s"><div class="ico">📍</div><h3>Waypoints</h3><p>Ставь метки в мире и на радаре и всегда знай, сколько до них осталось.</p></div>
+      <div class="card reveal" style="--d:.16s"><div class="ico">🧨</div><h3>TNT Timer</h3><p>Обратный отсчёт с точностью до десятых над подожжённым ТНТ. Цвет меняется от зелёного к красному.</p></div>
+      <div class="card reveal" style="--d:.08s"><div class="ico">🧩</div><h3>HUD Editor</h3><p>Перетаскивай и настраивай элементы интерфейса — собери HUD, который нравится именно тебе.</p></div>
+    </div>
+  </section>
+
+  <section id="stats">
+    <div class="stats">
+      <div class="stat reveal"><div class="num" data-to="9" data-suf="+">0</div><span class="l">модулей ESP и HUD</span></div>
+      <div class="stat reveal" style="--d:.1s"><div class="num" data-to="64">0</div><span class="l">блоков — радиус обзора</span></div>
+      <div class="stat reveal" style="--d:.2s"><div class="num" data-to="2">0</div><span class="l">режима Combat Analyzer</span></div>
+      <div class="stat reveal" style="--d:.3s"><div class="num" data-to="0.1" data-dec="1" data-suf=" с">0</div><span class="l">точность таймера ТНТ</span></div>
+    </div>
+  </section>
+
+  <section id="download" class="dl">
+    <div class="dlbox reveal">
+      <div class="kicker">Скачать</div>
+      <h2 style="margin-bottom:10px">Готов сиять в ночи?</h2>
+      <div class="tags"><span>Minecraft 1.21.4</span><span>NeoForge 21.4</span><span>Target ESP</span><span>TNT Timer</span></div>
+      <a class="btn" href="#download" id="dlbtn">⬇ Скачать MoonShine Client</a>
+    </div>
+  </section>
+</main>
+<footer>© 2026 MoonShine Client · Неофициальный клиентский мод. Не связано с Mojang или Microsoft.</footer>
+
+<script type="module">
+import * as THREE from 'three';
+
+const t=document.getElementById('ttl');
+t.innerHTML=[...t.textContent].map((c,i)=>`<span class="letter" style="--i:${i}">${c}</span>`).join('');
+
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll?.('.num').forEach(count);if(e.target.classList.contains('num'))count(e.target);io.unobserve(e.target)}}),{threshold:.2});
+document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
+function count(el){if(el.dataset.done)return;el.dataset.done=1;const to=+el.dataset.to,dec=+(el.dataset.dec||0),suf=el.dataset.suf||'',st=performance.now();
+ (function f(n){const p=Math.min(1,(n-st)/1600),e=1-Math.pow(1-p,3);el.textContent=(to*e).toFixed(dec)+suf;if(p<1)requestAnimationFrame(f)})(st)}
+addEventListener('scroll',()=>document.getElementById('hd').classList.toggle('sc',scrollY>30),{passive:true});
+
+// tilt cards
+document.querySelectorAll('.card').forEach(c=>{
+ c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  c.style.transform=`rotateY(${(x-.5)*16}deg) rotateX(${(.5-y)*16}deg) translateY(-6px)`;c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')});
+ c.addEventListener('pointerleave',()=>c.style.transform='')});
+
+// three.js
+const canvas=document.getElementById('gl');
+const mobile=innerWidth<700;
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:!mobile,alpha:true,powerPreference:'high-performance'})}catch(e){canvas.style.display='none'}
+if(renderer){
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));renderer.setSize(innerWidth,innerHeight);
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x07040f,.018);
+const cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);cam.position.set(0,0,14);
+
+// glow sprite texture
+function glowTex(inner,outer){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ const gr=g.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,inner);gr.addColorStop(.35,outer);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(c)}
+const softGlow=glowTex('rgba(255,255,255,1)','rgba(176,123,255,.35)');
+const violetGlow=glowTex('rgba(200,160,255,.9)','rgba(120,60,220,.35)');
+
+// moon
+const moonGroup=new THREE.Group();scene.add(moonGroup);
+const mc=document.createElement('canvas');mc.width=mc.height=1024;const mg=mc.getContext('2d');
+const base=mg.createRadialGradient(420,380,50,512,512,512);base.addColorStop(0,'#f4ecff');base.addColorStop(.5,'#c9b3ef');base.addColorStop(.85,'#7a5fb0');base.addColorStop(1,'#4a3478');
+mg.fillStyle=base;mg.beginPath();mg.arc(512,512,512,0,Math.PI*2);mg.fill();
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+for(let i=0;i<70;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*470,x=512+Math.cos(a)*r,y=512+Math.sin(a)*r,cr=8+rnd()*60;
+ const cg=mg.createRadialGradient(x-cr*.2,y-cr*.2,cr*.1,x,y,cr);cg.addColorStop(0,'rgba(60,35,100,.45)');cg.addColorStop(.8,'rgba(80,50,130,.25)');cg.addColorStop(1,'rgba(255,255,255,.12)');mg.fillStyle=cg;mg.beginPath();mg.arc(x,y,cr,0,Math.PI*2);mg.fill()}
+const moonTex=new THREE.CanvasTexture(mc);
+const moon=new THREE.Mesh(new THREE.SphereGeometry(4.2,64,64),new THREE.MeshStandardMaterial({map:moonTex,emissive:0x6a4bb0,emissiveMap:moonTex,emissiveIntensity:.55,roughness:1}));
+moonGroup.add(moon);
+const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:violetGlow,color:0xb07bff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.85}));
+halo.scale.setScalar(22);moonGroup.add(halo);
+const halo2=new THREE.Sprite(new THREE.SpriteMaterial({map:softGlow,color:0xd9b8ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.5}));
+halo2.scale.setScalar(11);moonGroup.add(halo2);
+scene.add(new THREE.AmbientLight(0x6040a0,.6));
+const dl=new THREE.DirectionalLight(0xffffff,2.2);dl.position.set(-6,4,8);scene.add(dl);
+const rl=new THREE.PointLight(0xb07bff,60,60);rl.position.set(8,-4,6);scene.add(rl);
+
+// stars
+const SN=mobile?900:2200,sp=new Float32Array(SN*3),ss=new Float32Array(SN),sc=new Float32Array(SN*3);
+const pal=[[1,1,1],[.75,.6,1],[.6,.8,1],[1,.9,.7]];
+for(let i=0;i<SN;i++){sp[i*3]=(Math.random()-.5)*160;sp[i*3+1]=(Math.random()-.5)*100;sp[i*3+2]=-Math.random()*90-5;ss[i]=Math.random()*2+.5;const c=pal[Math.floor(Math.random()*pal.length)];sc[i*3]=c[0];sc[i*3+1]=c[1];sc[i*3+2]=c[2]}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));sg.setAttribute('color',new THREE.BufferAttribute(sc,3));sg.setAttribute('aSize',new THREE.BufferAttribute(ss,1));
+const stars=new THREE.Points(sg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uT:{value:0},uMap:{value:softGlow}},
+ vertexShader:`attribute float aSize;varying vec3 vC;varying float vP;uniform float uT;void main(){vC=color;vP=.6+.4*sin(uT*1.5+position.x*3.+position.y*2.);vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=aSize*(220./-mv.z)*vP;gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`uniform sampler2D uMap;varying vec3 vC;varying float vP;void main(){vec4 t=texture2D(uMap,gl_PointCoord);gl_FragColor=vec4(vC,1.)*t*vP;}` ,vertexColors:true}));
+scene.add(stars);
+
+// nebula clouds
+for(let i=0;i<6;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:violetGlow,color:[0x7b3fd6,0xb07bff,0x4a2a9c][i%3],transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false}));
+ s.position.set((Math.random()-.5)*60,(Math.random()-.5)*30,-20-Math.random()*20);s.scale.setScalar(30+Math.random()*30);scene.add(s)}
+
+// voxel cubes
+function tex(draw){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.imageSmoothingEnabled=false;draw(g);const tx=new THREE.CanvasTexture(c);tx.magFilter=tx.minFilter=THREE.NearestFilter;tx.colorSpace=THREE.SRGBColorSpace;return tx}
+function noise(g,cols,n=140){for(let i=0;i<n;i++){g.fillStyle=cols[Math.floor(Math.random()*cols.length)];g.fillRect(Math.floor(Math.random()*16),Math.floor(Math.random()*16),1,1)}}
+const grassTop=tex(g=>{g.fillStyle='#6cbf3f';g.fillRect(0,0,16,16);noise(g,['#5aa934','#7fd24d','#4f9a2c','#86dc55'])});
+const dirtSide=tex(g=>{g.fillStyle='#8a5a34';g.fillRect(0,0,16,16);noise(g,['#744a2a','#9c6a40','#6a4224']);g.fillStyle='#6cbf3f';g.fillRect(0,0,16,3);for(let x=0;x<16;x+=2){if(Math.random()>.4)g.fillRect(x,3,1,1)}});
+const dirt=tex(g=>{g.fillStyle='#8a5a34';g.fillRect(0,0,16,16);noise(g,['#744a2a','#9c6a40','#6a4224'])});
+const tntSide=tex(g=>{g.fillStyle='#c8311f';g.fillRect(0,0,16,16);noise(g,['#b52a1a','#d83d28'],60);g.fillStyle='#e8dcc0';g.fillRect(0,5,16,6);g.fillStyle='#1a1a1a';[[1,6],[3,8],[5,6],[5,8],[7,7],[9,6],[9,8],[11,6],[13,7],[14,6]].forEach(([x,y])=>g.fillRect(x,y,1,2))});
+const tntTop=tex(g=>{g.fillStyle='#c8311f';g.fillRect(0,0,16,16);g.fillStyle='#e8dcc0';g.fillRect(3,3,10,10);g.fillStyle='#c8311f';g.fillRect(6,6,4,4)});
+const dia=tex(g=>{g.fillStyle='#5ad8e6';g.fillRect(0,0,16,16);noise(g,['#3fc4d6','#7fe8f2','#2fb0c4'],80);g.fillStyle='#ffffff';[[3,4],[9,3],[5,10],[12,9]].forEach(([x,y])=>{g.fillRect(x,y,2,2)});g.strokeStyle='#2a7f8c';g.strokeRect(.5,.5,15,15)});
+const amethyst=tex(g=>{g.fillStyle='#8a5bd8';g.fillRect(0,0,16,16);noise(g,['#a678ee','#6f44bd','#c49bff','#5b349f'],120)});
+const gold=tex(g=>{g.fillStyle='#f0c43c';g.fillRect(0,0,16,16);noise(g,['#ffd95c','#d9aa2a','#fff0a0'],80)});
+const M=(tx,em=0x000000,ei=0)=>new THREE.MeshStandardMaterial({map:tx,emissive:em,emissiveIntensity:ei,roughness:.85});
+const types=[
+ ()=>{const s=M(dirtSide),top=M(grassTop),b=M(dirt);return [s,s,top,b,s,s]},
+ ()=>{const s=M(tntSide);return [s,s,M(tntTop),M(tntTop),s,s]},
+ ()=>{const m=M(dia,0x2fd8f0,.35);return [m,m,m,m,m,m]},
+ ()=>{const m=M(amethyst,0x8a4fe0,.4);return [m,m,m,m,m,m]},
+ ()=>{const m=M(gold,0xf0b020,.25);return [m,m,m,m,m,m]},
+];
+const cubes=[];const CN=mobile?10:18;const geo=new THREE.BoxGeometry(1,1,1);
+const edgeMat=new THREE.LineBasicMaterial({color:0xd9b8ff,transparent:true,opacity:.35});
+const edges=new THREE.EdgesGeometry(geo);
+for(let i=0;i<CN;i++){const m=new THREE.Mesh(geo,types[i%types.length]());m.add(new THREE.LineSegments(edges,edgeMat));
+ const side=i%2?1:-1;m.position.set(side*(4.5+Math.random()*9),(Math.random()-.5)*12,-2-Math.random()*12);
+ const s=.6+Math.random()*1.1;m.scale.setScalar(s);
+ m.rotation.set(Math.random()*3,Math.random()*3,Math.random());
+ m.userData={rx:(Math.random()-.5)*.6,ry:(Math.random()-.5)*.8,ph:Math.random()*6.28,fy:.3+Math.random()*.5,amp:.3+Math.random()*.6,y0:m.position.y};
+ scene.add(m);cubes.push(m)}
+
+// orbiting ring particles around moon
+const RN=mobile?200:500,rp=new Float32Array(RN*3);
+for(let i=0;i<RN;i++){const a=Math.random()*6.28,r=5.6+Math.random()*2.2;rp[i*3]=Math.cos(a)*r;rp[i*3+1]=(Math.random()-.5)*.5;rp[i*3+2]=Math.sin(a)*r*.6}
+const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));
+const ring=new THREE.Points(rg,new THREE.PointsMaterial({size:.22,map:softGlow,color:0xd9b8ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+ring.rotation.x=.35;ring.rotation.z=.25;moonGroup.add(ring);
+
+// mouse parallax + scroll
+let mx=0,my=0,tx=0,ty=0;
+addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2},{passive:true});
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+const clock=new THREE.Clock();
+function place(){const w=innerWidth/innerHeight;moonGroup.position.set(w>1?5.2:0,w>1?.6:3.2,-4)}
+place();
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
+ mx+=(tx-mx)*.05;my+=(ty-my)*.05;
+ const sN=scrollY/innerHeight;
+ moonGroup.rotation.y=T*.05+mx*.1;moon.rotation.y=T*.03;
+ moonGroup.position.y=(innerWidth/innerHeight>1?.6:3.2)+Math.sin(T*.6)*.15+sN*2.5;
+ halo.material.opacity=.75+Math.sin(T*1.3)*.12;
+ ring.rotation.y=T*.15;
+ stars.rotation.y=T*.005;
+ for(const c of cubes){const u=c.userData;c.rotation.x+=u.rx*dt;c.rotation.y+=u.ry*dt;c.position.y=u.y0+Math.sin(T*u.fy+u.ph)*u.amp}
+ stars.material.uniforms.uT.value=T;
+ cam.position.x=mx*1.2;cam.position.y=-my*.8-sN*1.5;cam.lookAt(mx*.5,-sN*2,-4);
+ renderer.render(scene,cam)}
+loop();
+}
+</script>
+</body>
+</html>
