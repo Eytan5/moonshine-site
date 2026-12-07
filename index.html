@@ -4,16 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MoonShine Client</title>
+<!-- ms-voxel-repel-v2 -->
 <meta name="description" content="MoonShine Client — стильный клиент для Minecraft на NeoForge 1.21.4.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <style>
 :root{--bg:#07040f;--acc:#b07bff;--acc2:#e0b3ff;--txt:#efe8ff;--mut:#a99cc9;--card:rgba(28,16,52,.55)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:radial-gradient(ellipse at 50% 0%,#1a0b33 0%,var(--bg) 60%);color:var(--txt);font-family:Manrope,system-ui,sans-serif;overflow-x:hidden}
-h1,h2,h3,.logo,.num{font-family:Unbounded,Manrope,sans-serif}
+body{background:radial-gradient(ellipse at 50% 0%,#1a0b33 0%,var(--bg) 60%);color:var(--txt);font-family:Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.logo,.num{font-family:Unbounded,Inter,sans-serif}
 #gl{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
 .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(7,4,15,.8) 100%)}
 header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:18px 40px;transition:.4s;backdrop-filter:blur(0)}
@@ -43,7 +44,7 @@ h1.title{font-size:clamp(56px,13vw,180px);font-weight:900;line-height:1;letter-s
 @keyframes wheel{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(16px)}}
 section{padding:110px 24px;max-width:1200px;margin:0 auto}
 .kicker{color:var(--acc);font-weight:800;letter-spacing:4px;text-transform:uppercase;font-size:13px;text-align:center}
-h2{font-size:clamp(30px,5vw,54px);text-align:center;margin:14px 0 60px;background:linear-gradient(90deg,#fff,#c79bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(30px,5vw,54px);text-align:center;margin:14px 0 60px;color:#f3e9ff;text-shadow:0 0 30px rgba(176,123,255,.6)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;perspective:1200px}
 .card{position:relative;padding:30px 26px;border-radius:22px;background:var(--card);border:1px solid rgba(176,123,255,.18);backdrop-filter:blur(12px);transform-style:preserve-3d;transition:transform .15s ease-out,border-color .3s,box-shadow .3s;overflow:hidden}
 .card::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;left:var(--mx,50%);top:var(--my,50%);transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(176,123,255,.35),transparent 65%);opacity:0;transition:opacity .4s;pointer-events:none}
@@ -72,11 +73,43 @@ footer{position:relative;z-index:2;text-align:center;padding:40px 20px;color:var
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 50% 50%,rgba(7,4,15,.55),transparent 70%)}
 @media (max-width:700px){header{padding:14px 18px}nav a{margin-left:14px;font-size:14px}.hero{padding-top:100px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* ===== v2: voxel-repel ===== */
+@media (pointer:fine){html,body,a,button{cursor:none}}
+#cdot,#cring{position:fixed;left:0;top:0;pointer-events:none;z-index:100;border-radius:50%;display:none;will-change:transform}
+@media (pointer:fine){#cdot,#cring{display:block}}
+#cdot{width:12px;height:12px;margin:-6px 0 0 -6px;background:radial-gradient(circle,#fff 0%,#e3ccff 40%,#b07bff 100%);box-shadow:0 0 14px #d9b8ff,0 0 34px #b07bff,0 0 60px rgba(140,80,255,.7)}
+#cring{width:44px;height:44px;margin:-22px 0 0 -22px;border:1.5px solid rgba(200,160,255,.75);box-shadow:0 0 18px rgba(176,123,255,.45),inset 0 0 14px rgba(176,123,255,.25);transition:width .25s,height .25s,margin .25s,border-color .25s}
+#cring.hov{width:72px;height:72px;margin:-36px 0 0 -36px;border-color:#fff}
+#trail{position:fixed;inset:0;width:100vw;height:100vh;z-index:3;pointer-events:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);z-index:11;background:linear-gradient(90deg,#7b4fe0,#b07bff,#fff);box-shadow:0 0 12px #b07bff}
+h2 .hl,.kicker .hl{display:inline-block;opacity:0;transform:translateY(.6em) rotateX(-70deg) scale(.9);filter:blur(6px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1),filter .7s;transition-delay:calc(var(--i)*.035s)}
+h2.in .hl,.kicker.in .hl,h2 .hl.go{opacity:1;transform:none;filter:none}
+h2{perspective:800px}
+.outline{-webkit-text-stroke:1.5px rgba(200,160,255,.8);color:transparent;text-shadow:none}
+.card{transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+.card::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.22) 50%,transparent 58%);transform:translateX(-60%) rotate(8deg);transition:transform .9s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.card:hover::after{transform:translateX(60%) rotate(8deg)}
+.card:hover{box-shadow:0 30px 80px rgba(120,60,220,.45),0 0 0 1px rgba(200,160,255,.35)}
+.btn{will-change:transform}
+.btn .lbl{display:inline-flex;gap:10px;align-items:center;transition:transform .2s;pointer-events:none}
+.marquee{position:relative;z-index:2;overflow:hidden;border-top:1px solid rgba(176,123,255,.2);border-bottom:1px solid rgba(176,123,255,.2);padding:18px 0;background:rgba(20,10,40,.35);backdrop-filter:blur(6px);-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marquee .track{display:flex;gap:60px;width:max-content;animation:mq 28s linear infinite;font-family:Unbounded,Inter,sans-serif;font-weight:700;font-size:clamp(18px,2.4vw,30px);text-transform:uppercase;letter-spacing:2px;white-space:nowrap}
+.marquee .track span{color:transparent;-webkit-text-stroke:1.2px rgba(200,160,255,.75)}
+.marquee .track span:nth-child(odd){color:#e6d3ff;-webkit-text-stroke:0;text-shadow:0 0 24px rgba(176,123,255,.7)}
+.marquee .track i{font-style:normal;color:#b07bff}
+@keyframes mq{to{transform:translateX(-50%)}}
+.hero .sub,.hero .cta{animation:fadeup 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:1s}
+@keyframes fadeup{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
 <div class="vignette"></div>
+<div class="progress" id="prog"></div>
+<canvas id="trail"></canvas>
+<div id="cring"></div>
+<div id="cdot"></div>
 <header id="hd">
   <div class="logo"><i></i>MoonShine</div>
   <nav><a href="#features">Функции</a><a href="#download">Скачать</a></nav>
@@ -87,8 +120,8 @@ footer{position:relative;z-index:2;text-align:center;padding:40px 20px;color:var
     <h1 class="title" id="ttl">MoonShine</h1>
     <p class="sub">Ночной клиент для Minecraft: точный ESP, анализ боя, поиск сундуков и спавнеров, таймер ТНТ и гибкий HUD. Красиво, плавно, под твой стиль.</p>
     <div class="cta">
-      <a class="btn" href="#download">⬇ Скачать MoonShine</a>
-      <a class="btn ghost" href="#features">Смотреть функции</a>
+      <a class="btn magnetic" href="#download"><span class="lbl">⬇ Скачать MoonShine</span></a>
+      <a class="btn ghost magnetic" href="#features"><span class="lbl">Смотреть функции</span></a>
     </div>
     <div class="scrollhint"></div>
   </div>
@@ -121,14 +154,48 @@ footer{position:relative;z-index:2;text-align:center;padding:40px 20px;color:var
       <div class="kicker">Скачать</div>
       <h2 style="margin-bottom:10px">Готов сиять в ночи?</h2>
       <div class="tags"><span>Minecraft 1.21.4</span><span>NeoForge 21.4</span><span>Target ESP</span><span>TNT Timer</span></div>
-      <a class="btn" href="#download" id="dlbtn">⬇ Скачать MoonShine Client</a>
+      <a class="btn magnetic" href="#download" id="dlbtn"><span class="lbl">⬇ Скачать MoonShine Client</span></a>
     </div>
   </section>
 </main>
+<div class="marquee" aria-hidden="true"><div class="track"><span>MoonShine</span><i>✦</i><span>Target ESP</span><i>✦</i><span>Combat Analyzer</span><i>✦</i><span>TNT Timer</span><i>✦</i><span>NeoForge 1.21.4</span><i>✦</i><span>MoonShine</span><i>✦</i><span>Target ESP</span><i>✦</i><span>Combat Analyzer</span><i>✦</i><span>TNT Timer</span><i>✦</i><span>NeoForge 1.21.4</span><i>✦</i></div></div>
 <footer>© 2026 MoonShine Client · Неофициальный клиентский мод. Не связано с Mojang или Microsoft.</footer>
 
 <script type="module">
 import * as THREE from 'three';
+const prog=document.getElementById('prog');
+// staggered letter reveal for headings
+document.querySelectorAll('h2,.kicker').forEach(h=>{const txt=h.textContent;h.textContent='';let i=0;
+ for(const ch of txt){const sp=document.createElement('span');sp.className='hl';sp.style.setProperty('--i',i++);sp.textContent=ch===' '?'\u00a0':ch;h.appendChild(sp)}
+ h.classList.add('letters')});
+const hio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');hio.unobserve(e.target)}}),{threshold:.3});
+document.querySelectorAll('h2.letters,.kicker.letters').forEach(h=>hio.observe(h));
+
+// custom cursor + particle trail
+const fine=matchMedia('(pointer:fine)').matches;
+if(fine){
+ const dot=document.getElementById('cdot'),ringEl=document.getElementById('cring'),tc=document.getElementById('trail'),tg=tc.getContext('2d');
+ let px=-100,py=-100,rx=-100,ry=-100;const parts=[];
+ const rs=()=>{const r=Math.min(devicePixelRatio,2);tc.width=innerWidth*r;tc.height=innerHeight*r;tg.setTransform(r,0,0,r,0,0)};rs();addEventListener('resize',rs);
+ addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;
+  for(let i=0;i<2;i++)parts.push({x:px+(Math.random()-.5)*6,y:py+(Math.random()-.5)*6,vx:(Math.random()-.5)*1.2,vy:(Math.random()-.5)*1.2-.3,l:1,s:2+Math.random()*4,h:260+Math.random()*30});
+  if(parts.length>140)parts.splice(0,parts.length-140)},{passive:true});
+ document.addEventListener('pointerover',e=>{ringEl.classList.toggle('hov',!!e.target.closest('a,button,.card'))});
+ addEventListener('pointerdown',()=>{ringEl.style.scale='.8'});addEventListener('pointerup',()=>{ringEl.style.scale=''});
+ (function cur(){requestAnimationFrame(cur);
+  dot.style.transform=`translate(${px}px,${py}px)`;rx+=(px-rx)*.18;ry+=(py-ry)*.18;ringEl.style.transform=`translate(${rx}px,${ry}px)`;
+  tg.clearRect(0,0,innerWidth,innerHeight);tg.globalCompositeOperation='lighter';
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=.025;if(p.l<=0){parts.splice(i,1);continue}p.x+=p.vx;p.y+=p.vy;
+   const g=tg.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*3);g.addColorStop(0,`hsla(${p.h},100%,85%,${p.l*.9})`);g.addColorStop(1,'hsla(265,100%,60%,0)');
+   tg.fillStyle=g;tg.beginPath();tg.arc(p.x,p.y,p.s*3,0,Math.PI*2);tg.fill()}
+ })();
+ // magnetic buttons
+ document.querySelectorAll('.magnetic').forEach(b=>{const lbl=b.querySelector('.lbl');
+  b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();const x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);
+   b.style.transform=`translate(${x*.28}px,${y*.35}px)`;if(lbl)lbl.style.transform=`translate(${x*.12}px,${y*.15}px)`});
+  b.addEventListener('pointerleave',()=>{b.style.transform='';if(lbl)lbl.style.transform=''})});
+}
+
 
 const t=document.getElementById('ttl');
 t.innerHTML=[...t.textContent].map((c,i)=>`<span class="letter" style="--i:${i}">${c}</span>`).join('');
@@ -143,12 +210,12 @@ addEventListener('scroll',()=>document.getElementById('hd').classList.toggle('sc
 // tilt cards
 document.querySelectorAll('.card').forEach(c=>{
  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-  c.style.transform=`rotateY(${(x-.5)*16}deg) rotateX(${(.5-y)*16}deg) translateY(-6px)`;c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')});
+  c.style.transform=`perspective(900px) rotateY(${(x-.5)*28}deg) rotateX(${(.5-y)*28}deg) translateY(-10px) scale(1.03)`;c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')});
  c.addEventListener('pointerleave',()=>c.style.transform='')});
 
 // three.js
 const canvas=document.getElementById('gl');
-const mobile=innerWidth<700;
+const mobile=innerWidth<700||matchMedia('(pointer:coarse)').matches;
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:!mobile,alpha:true,powerPreference:'high-performance'})}catch(e){canvas.style.display='none'}
 if(renderer){
@@ -214,15 +281,23 @@ const types=[
  ()=>{const m=M(amethyst,0x8a4fe0,.4);return [m,m,m,m,m,m]},
  ()=>{const m=M(gold,0xf0b020,.25);return [m,m,m,m,m,m]},
 ];
-const cubes=[];const CN=mobile?10:18;const geo=new THREE.BoxGeometry(1,1,1);
+const cubes=[];const CN=mobile?22:52;const geo=new THREE.BoxGeometry(1,1,1);
 const edgeMat=new THREE.LineBasicMaterial({color:0xd9b8ff,transparent:true,opacity:.35});
 const edges=new THREE.EdgesGeometry(geo);
+const field=new THREE.Group();scene.add(field);
+function viewSize(z){const d=cam.position.z-z;const h=2*Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*d;return [h*cam.aspect,h]}
+const pages=()=>Math.max(1,document.documentElement.scrollHeight/innerHeight);
 for(let i=0;i<CN;i++){const m=new THREE.Mesh(geo,types[i%types.length]());m.add(new THREE.LineSegments(edges,edgeMat));
- const side=i%2?1:-1;m.position.set(side*(6.5+Math.random()*8),(Math.random()-.5)*12,-2-Math.random()*12);
- const s=.6+Math.random()*1.1;m.scale.setScalar(s);
+ const z=-12+Math.random()*11;const [vw,vh]=viewSize(z);
+ const docY=vh*0.55-(i+Math.random())/CN*(pages()*vh+vh*0.4);
+ let x=(Math.random()-.5)*vw*1.02;
+ if(docY>-vh*0.5&&Math.abs(x)<vw*0.2)x+=(x<0?-1:1)*vw*0.22;
+ m.position.set(x,docY,z);
+ const sc=(.55+Math.random()*1.0)*(z<-8?.8:1);m.scale.setScalar(sc);
  m.rotation.set(Math.random()*3,Math.random()*3,Math.random());
- m.userData={rx:(Math.random()-.5)*.6,ry:(Math.random()-.5)*.8,ph:Math.random()*6.28,fy:.3+Math.random()*.5,amp:.3+Math.random()*.6,y0:m.position.y};
- scene.add(m);cubes.push(m)}
+ m.userData={rx:(Math.random()-.5)*.5,ry:(Math.random()-.5)*.7,ph:Math.random()*6.28,fy:.3+Math.random()*.5,amp:.25+Math.random()*.45,y0:docY,x0:x,
+  ox:0,oy:0,oz:0,vx:0,vy:0,vz:0,sx:0,sy:0,svx:0,svy:0};
+ field.add(m);cubes.push(m)}
 
 // orbiting ring particles around moon
 const RN=mobile?200:500,rp=new Float32Array(RN*3);
@@ -231,24 +306,54 @@ const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferA
 const ring=new THREE.Points(rg,new THREE.PointsMaterial({size:.22,map:softGlow,color:0xd9b8ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
 ring.rotation.x=.35;ring.rotation.z=.25;moonGroup.add(ring);
 
-// mouse parallax + scroll
+// mouse parallax + scroll + repel (v2)
+const touch=matchMedia('(pointer:coarse)').matches;
 let mx=0,my=0,tx=0,ty=0;
-addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2},{passive:true});
+const mouseNDC=new THREE.Vector2(9,9);let mouseActive=false;
+addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2;mouseNDC.set(tx,-ty);mouseActive=e.pointerType!=='touch'},{passive:true});
+document.documentElement.addEventListener('pointerleave',()=>{mouseActive=false});
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 const clock=new THREE.Clock();
-function place(){const w=innerWidth/innerHeight;moonGroup.position.set(w>1?5.2:0,w>1?.6:3.2,-4)}
+function place(){const w=innerWidth/innerHeight;moonGroup.position.x=w>1?5.2:0}
 place();
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
- mx+=(tx-mx)*.05;my+=(ty-my)*.05;
- const sN=scrollY/innerHeight;
- moonGroup.rotation.y=T*.05+mx*.1;moon.rotation.y=T*.03;
- moonGroup.position.y=(innerWidth/innerHeight>1?.6:3.2)+Math.sin(T*.6)*.15+sN*2.5;
+const ray=new THREE.Raycaster();const mWorld=new THREE.Vector3();
+let smoothScroll=scrollY;
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.033),T=clock.elapsedTime;
+ mx+=(tx-mx)*.06;my+=(ty-my)*.06;
+ smoothScroll+=(scrollY-smoothScroll)*.12;
+ const vh0=viewSize(0)[1];
+ const scrollW=smoothScroll/innerHeight*vh0;
+ const maxS=document.documentElement.scrollHeight-innerHeight;if(prog)prog.style.transform=`scaleX(${maxS>0?Math.min(1,smoothScroll/maxS):0})`;
+ const wide=innerWidth/innerHeight>1;
+ moonGroup.position.y=(wide?.6:3.2)+Math.sin(T*.6)*.15+scrollW*.9;
+ moonGroup.rotation.y=T*.05+mx*.15;moonGroup.rotation.x=my*.08;moon.rotation.y=T*.03;
  halo.material.opacity=.75+Math.sin(T*1.3)*.12;
  ring.rotation.y=T*.15;
- stars.rotation.y=T*.005;
- for(const c of cubes){const u=c.userData;c.rotation.x+=u.rx*dt;c.rotation.y+=u.ry*dt;c.position.y=u.y0+Math.sin(T*u.fy+u.ph)*u.amp}
+ stars.position.y=scrollW*.25;
+ field.position.y=scrollW;
+ if(mouseActive&&!touch)ray.setFromCamera(mouseNDC,cam);
+ for(const c of cubes){const u=c.userData;
+  const bob=Math.sin(T*u.fy+u.ph)*u.amp;
+  const bx=u.x0,by=u.y0+bob+scrollW,bz=c.position.z-u.oz;
+  if(mouseActive&&!touch){
+   const o=ray.ray.origin,d=ray.ray.direction;const tt=(bz-o.z)/d.z;
+   mWorld.set(o.x+d.x*tt,o.y+d.y*tt,bz);
+   const dx=(bx+u.ox)-mWorld.x,dy=(by+u.oy)-mWorld.y;const dist=Math.hypot(dx,dy);const R=3.6;
+   if(dist<R&&dist>0.0001){const f=Math.pow(1-dist/R,1.4)*150;u.vx+=dx/dist*f*dt;u.vy+=dy/dist*f*dt;u.vz+=f*dt*.12;
+    u.svx+=(-dy/dist)*f*dt*.1;u.svy+=(dx/dist)*f*dt*.1}
+  }
+  const k=26,dmp=Math.exp(-5.2*dt);
+  u.vx+=(-u.ox*k)*dt;u.vy+=(-u.oy*k)*dt;u.vz+=(-u.oz*k)*dt;
+  u.vx*=dmp;u.vy*=dmp;u.vz*=dmp;
+  u.ox+=u.vx*dt;u.oy+=u.vy*dt;u.oz+=u.vz*dt;
+  const sd=Math.exp(-3.2*dt);u.svx+=(-u.sx*10)*dt;u.svy+=(-u.sy*10)*dt;u.svx*=sd;u.svy*=sd;u.sx+=u.svx*dt;u.sy+=u.svy*dt;
+  c.position.x=bx+u.ox;c.position.y=u.y0+bob+u.oy;c.position.z=bz+u.oz;
+  c.rotation.x+=u.rx*dt+u.sx;c.rotation.y+=u.ry*dt+u.sy;u.sx*=.9;u.sy*=.9;
+ }
  stars.material.uniforms.uT.value=T;
- cam.position.x=mx*1.2;cam.position.y=-my*.8-sN*1.5;cam.lookAt(mx*.5,-sN*2,-4);
+ cam.position.x=mx*1.4;cam.position.y=-my*.9-scrollW*.08;
+ cam.lookAt(mx*.9,-my*.6-scrollW*.08,-4);
+ cam.rotation.z+=mx*.025;
  renderer.render(scene,cam)}
 loop();
 }
