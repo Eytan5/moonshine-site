@@ -27,8 +27,9 @@ main{position:relative;z-index:2}
 .badge{display:inline-flex;gap:8px;align-items:center;padding:8px 16px;border-radius:999px;border:1px solid rgba(176,123,255,.4);background:rgba(176,123,255,.08);backdrop-filter:blur(8px);font-size:14px;color:var(--acc2);margin-bottom:28px;animation:float 4s ease-in-out infinite}
 .badge b{width:8px;height:8px;border-radius:50%;background:#7dffb3;box-shadow:0 0 10px #7dffb3}
 @keyframes float{50%{transform:translateY(-8px)}}
-h1.title{font-size:clamp(56px,13vw,180px);font-weight:900;line-height:1;letter-spacing:-2px;position:relative;background:linear-gradient(100deg,#fff 0%,#e3ccff 20%,#b07bff 40%,#fff 50%,#c89bff 60%,#8f5be6 80%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 4s linear infinite;filter:drop-shadow(0 0 40px rgba(176,123,255,.55))}
+h1.title{font-size:clamp(56px,13vw,180px);font-weight:900;line-height:1;letter-spacing:-2px;position:relative;color:#f1e6ff;text-shadow:0 0 18px rgba(176,123,255,.9),0 0 50px rgba(140,80,255,.7),0 0 110px rgba(120,60,230,.5);filter:drop-shadow(0 0 40px rgba(176,123,255,.55))}
 @keyframes shimmer{to{background-position:-250% 0}}
+
 .sub{max-width:640px;margin:26px auto 0;font-size:clamp(16px,2vw,21px);color:var(--mut);line-height:1.6}
 .cta{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:44px}
 .btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:18px 38px;border-radius:16px;font-weight:800;font-size:18px;text-decoration:none;color:#0b0516;background:linear-gradient(135deg,#e6ccff,#b07bff 50%,#7b4fe0);box-shadow:0 0 0 0 rgba(176,123,255,.6),0 10px 40px rgba(176,123,255,.45);animation:pulse 2.4s infinite;transition:transform .3s;overflow:hidden}
@@ -65,8 +66,10 @@ h2{font-size:clamp(30px,5vw,54px);text-align:center;margin:14px 0 60px;backgroun
 footer{position:relative;z-index:2;text-align:center;padding:40px 20px;color:var(--mut);border-top:1px solid rgba(176,123,255,.15);font-size:14px}
 .reveal{opacity:0;transform:translateY(50px) scale(.96);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
 .reveal.in{opacity:1;transform:none}
-.letter{display:inline-block;opacity:0;transform:translateY(60px) rotateX(-80deg);animation:ltr 1s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*.07s + .2s)}
-@keyframes ltr{to{opacity:1;transform:none}}
+.letter{display:inline-block;opacity:0;animation:ltr 1s cubic-bezier(.2,.8,.2,1) forwards,glow 3.5s ease-in-out infinite;animation-delay:calc(var(--i)*.07s + .2s),calc(var(--i)*.15s + 1.2s)}
+@keyframes glow{0%,100%{color:#f1e6ff;text-shadow:0 0 18px rgba(176,123,255,.9),0 0 50px rgba(140,80,255,.7)}50%{color:#fff;text-shadow:0 0 26px rgba(224,179,255,1),0 0 70px rgba(176,123,255,.95),0 0 130px rgba(140,80,255,.7)}}
+@keyframes ltr{from{opacity:0;transform:translateY(60px) rotateX(-80deg)}to{opacity:1;transform:none}}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 50% 50%,rgba(7,4,15,.55),transparent 70%)}
 @media (max-width:700px){header{padding:14px 18px}nav a{margin-left:14px;font-size:14px}.hero{padding-top:100px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
@@ -79,7 +82,7 @@ footer{position:relative;z-index:2;text-align:center;padding:40px 20px;color:var
   <nav><a href="#features">Функции</a><a href="#download">Скачать</a></nav>
 </header>
 <main>
-  <div class="hero">
+  <div class="hero" style="position:relative;isolation:isolate">
     <div class="badge"><b></b>NeoForge 1.21.4</div>
     <h1 class="title" id="ttl">MoonShine</h1>
     <p class="sub">Ночной клиент для Minecraft: точный ESP, анализ боя, поиск сундуков и спавнеров, таймер ТНТ и гибкий HUD. Красиво, плавно, под твой стиль.</p>
@@ -150,7 +153,7 @@ let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:!mobile,alpha:true,powerPreference:'high-performance'})}catch(e){canvas.style.display='none'}
 if(renderer){
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));renderer.setSize(innerWidth,innerHeight);
-const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x07040f,.018);
+const scene=new THREE.Scene();;
 const cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);cam.position.set(0,0,14);
 
 // glow sprite texture
@@ -163,12 +166,12 @@ const violetGlow=glowTex('rgba(200,160,255,.9)','rgba(120,60,220,.35)');
 const moonGroup=new THREE.Group();scene.add(moonGroup);
 const mc=document.createElement('canvas');mc.width=mc.height=1024;const mg=mc.getContext('2d');
 const base=mg.createRadialGradient(420,380,50,512,512,512);base.addColorStop(0,'#f4ecff');base.addColorStop(.5,'#c9b3ef');base.addColorStop(.85,'#7a5fb0');base.addColorStop(1,'#4a3478');
-mg.fillStyle=base;mg.beginPath();mg.arc(512,512,512,0,Math.PI*2);mg.fill();
+mg.fillStyle='#6a4f9e';mg.fillRect(0,0,1024,1024);mg.fillStyle=base;mg.fillRect(0,0,1024,1024);
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 for(let i=0;i<70;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*470,x=512+Math.cos(a)*r,y=512+Math.sin(a)*r,cr=8+rnd()*60;
  const cg=mg.createRadialGradient(x-cr*.2,y-cr*.2,cr*.1,x,y,cr);cg.addColorStop(0,'rgba(60,35,100,.45)');cg.addColorStop(.8,'rgba(80,50,130,.25)');cg.addColorStop(1,'rgba(255,255,255,.12)');mg.fillStyle=cg;mg.beginPath();mg.arc(x,y,cr,0,Math.PI*2);mg.fill()}
 const moonTex=new THREE.CanvasTexture(mc);
-const moon=new THREE.Mesh(new THREE.SphereGeometry(4.2,64,64),new THREE.MeshStandardMaterial({map:moonTex,emissive:0x6a4bb0,emissiveMap:moonTex,emissiveIntensity:.55,roughness:1}));
+const moon=new THREE.Mesh(new THREE.SphereGeometry(4.2,64,64),new THREE.MeshBasicMaterial({map:moonTex,color:0xffffff}));
 moonGroup.add(moon);
 const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:violetGlow,color:0xb07bff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.85}));
 halo.scale.setScalar(22);moonGroup.add(halo);
@@ -215,7 +218,7 @@ const cubes=[];const CN=mobile?10:18;const geo=new THREE.BoxGeometry(1,1,1);
 const edgeMat=new THREE.LineBasicMaterial({color:0xd9b8ff,transparent:true,opacity:.35});
 const edges=new THREE.EdgesGeometry(geo);
 for(let i=0;i<CN;i++){const m=new THREE.Mesh(geo,types[i%types.length]());m.add(new THREE.LineSegments(edges,edgeMat));
- const side=i%2?1:-1;m.position.set(side*(4.5+Math.random()*9),(Math.random()-.5)*12,-2-Math.random()*12);
+ const side=i%2?1:-1;m.position.set(side*(6.5+Math.random()*8),(Math.random()-.5)*12,-2-Math.random()*12);
  const s=.6+Math.random()*1.1;m.scale.setScalar(s);
  m.rotation.set(Math.random()*3,Math.random()*3,Math.random());
  m.userData={rx:(Math.random()-.5)*.6,ry:(Math.random()-.5)*.8,ph:Math.random()*6.28,fy:.3+Math.random()*.5,amp:.3+Math.random()*.6,y0:m.position.y};
